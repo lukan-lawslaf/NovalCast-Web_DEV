@@ -255,13 +255,27 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The film runs the full width of the collection, with fixed rails over the moving frames. */
 .exs-filmstrip {
-  --strip-frame: max(8.75rem, calc(100vw / 6));
-  --strip-gap: .35rem;
-  overflow: hidden;
-  margin-block-start: .65rem;
-  border-block: 1px solid var(--exs-rule);
-  background: #201116;
+  --strip-frame: max(8rem, calc(100vw / 6));
+  --strip-gap: .38rem;
+  --strip-rail: repeating-linear-gradient(90deg, #aa8163 0 .2rem, transparent .2rem .61rem);
+  position: relative;
+  overflow: clip;
+  margin-block-start: .55rem;
+  padding-block: .62rem;
+  border-block: 1px solid #6b4039;
+  background: #221216;
+}
+
+.exs-filmstrip::after {
+  position: absolute;
+  inset: 0;
+  background:
+    var(--strip-rail) left .22rem / 100% .15rem no-repeat,
+    var(--strip-rail) left calc(100% - .22rem) / 100% .15rem no-repeat;
+  pointer-events: none;
+  content: '';
 }
 
 .exs-filmstrip-track,
@@ -271,67 +285,64 @@
 }
 
 .exs-filmstrip-track {
-  animation: exs-filmstrip-feed 48s linear infinite paused;
+  animation: exs-filmstrip-feed 46s linear infinite;
 }
-
-.exs-filmstrip.is-visible .exs-filmstrip-track { animation-play-state: running; }
 
 .exs-filmstrip-track > div {
   gap: var(--strip-gap);
-  padding: .6rem var(--strip-gap) .6rem 0;
-  background: repeating-linear-gradient(90deg, #b68f6d85 0 .19rem, transparent .19rem .45rem) 0 .2rem / 100% .15rem no-repeat,
-    repeating-linear-gradient(90deg, #b68f6d85 0 .19rem, transparent .19rem .45rem) 0 calc(100% - .2rem) / 100% .15rem no-repeat;
+  padding-inline-end: var(--strip-gap);
 }
 
 .exs-filmstrip-track img {
   display: block;
   width: var(--strip-frame);
-  height: clamp(2.7rem, 5vw, 4.4rem);
+  height: clamp(3.85rem, 5.6vw, 5.8rem);
   object-fit: cover;
   object-position: center 37%;
-  border: 1px solid #ba88674a;
-  border-radius: .16rem;
-  opacity: .82;
+  border-block: 1px solid #ba88674a;
+  opacity: .9;
 }
 
+/* The repeated frame set takes over at the halfway point, where the animation loops. */
 @keyframes exs-filmstrip-feed {
   to { transform: translateX(-50%); }
 }
 
+/* Match the visual selection to aria-pressed, which the filter click handler updates. */
 .exs-filters {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 1px;
-  margin-block: clamp(1.2rem, 2vw, 2rem) clamp(1.55rem, 3.25vw, 3rem);
-  padding: 1px;
-  border-radius: .55rem;
-  background: #503138;
+  margin-block: clamp(1.35rem, 2.2vw, 2.1rem) clamp(1.6rem, 3.25vw, 3rem);
+  background: #211016;
+  border-block-start: 1px solid var(--exs-rule);
 }
 
 .exs-filters button {
   position: relative;
-  min-height: 48px;
-  padding: .65rem .4rem;
-  border-radius: .32rem;
+  min-height: 50px;
+  padding: .72rem .35rem .65rem;
+  border-block-end: 1px solid var(--exs-rule);
   color: var(--exs-muted);
-  background: #241118;
-  font-size: clamp(.7rem, 1vw, .85rem);
-  font-weight: 700;
-  line-height: 1.2;
+  background: transparent;
+  font-family: var(--exs-serif);
+  font-size: clamp(.94rem, 1.35vw, 1.19rem);
+  font-weight: 600;
+  line-height: 1.1;
   text-align: center;
   transition: background-color 180ms ease, color 180ms ease;
 }
 
+.exs-filters button + button { border-inline-start: 1px solid var(--exs-rule); }
+
 .exs-filters button[aria-pressed='true'] {
-  color: #ffdb9f;
-  background: linear-gradient(0deg, #553021, #3a1e21);
+  color: #ffe3b5;
+  background-color: #40251f;
 }
 
 .exs-filters button[aria-pressed='true']::after {
   position: absolute;
-  inset: auto 27% .24rem;
+  inset: auto 0 -1px;
   height: 2px;
-  border-radius: 2px;
   background: var(--exs-amber);
   content: '';
 }
@@ -345,6 +356,7 @@
 
 @media (max-width: 650px) {
   .exs-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .exs-filters button:nth-child(3n + 1) { border-inline-start: 0; }
 }
 
 .exs-empty {
